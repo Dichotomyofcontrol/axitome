@@ -635,7 +635,7 @@
   },
   {
     "q": "The only normal people are the ones you don't know very well.",
-    "a": "Anonymous",
+    "a": "Joe Ancis",
     "t": [
       "wisdom",
       "time",
@@ -644,7 +644,10 @@
     "checked": true,
     "status": "unverified",
     "attribution": "corrected",
-    "attributionNote": "Commonly credited to Alfred Adler, but it is not in his writings; the line appears only in modern quote lists.",
+    "attributionNote": "Commonly credited to Alfred Adler, but it is not in his writings. Quotation collections credit the comedian Joe Ancis (friend of Lenny Bruce) from 1983, starting with Robert Byrne's The 637 Best Things Anybody Ever Said.",
+    "s": "Credited to Joe Ancis in Robert Byrne, The 637 Best Things Anybody Ever Said (1983)",
+    "url": "https://www.quotationspage.com/quote/3916.html",
+    "sourceNote": "Earliest known credit: Robert Byrne, The 637 Best Things Anybody Ever Said (1983), to Joe Ancis. No earlier primary source in Ancis's own words has been found, so it stays unverified.",
     "pin": "2026-12-06"
   },
   {
@@ -5684,7 +5687,9 @@
     "status": "paraphrase",
     "s": "Paraphrase of On First Philosophy, ch. 1",
     "work": "On First Philosophy",
+    "passage": "ch. 1",
     "translator": "Alfred L. Ivry",
+    "url": "https://en.wikiquote.org/wiki/Al-Kindi",
     "sourceNote": "Al-Kindi argues that we should not be ashamed to acknowledge and acquire truth from wherever it comes, even from distant peoples (On First Philosophy, trans. Ivry, 1974). The popular two-sentence form is a modern paraphrase.",
     "pin": "2026-12-03"
   },
@@ -7714,6 +7719,11 @@
     "attribution": "corrected",
     "attributionNote": "Not Churchill. Quote Investigator (2019-03-16): John Neal, \"Enterprise and Perseverance\" (1846), \"Kites rise against not with the wind.\" The word \"highest\" is a later compression. Churchill attributions start in 1963.",
     "status": "paraphrase",
+    "s": "John Neal, \"Enterprise and Perseverance\" (1846)",
+    "work": "Enterprise and Perseverance",
+    "passage": "Weekly Mirror (New York), 1846",
+    "url": "https://quoteinvestigator.com/2019/03/16/kite/",
+    "sourceNote": "John Neal, \"Enterprise and Perseverance\", Weekly Mirror (New York), 1846: \"Kites rise against not with the wind.\" The word \"highest\" is a later compression (in print by 1919); Churchill credits begin in 1963.",
     "pin": "2026-12-05"
   },
   {
