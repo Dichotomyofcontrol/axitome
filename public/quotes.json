@@ -6108,11 +6108,13 @@
       "action"
     ],
     "checked": true,
-    "status": "unverified",
-    "s": "Science and Hypothesis (1902), Preface",
+    "status": "verified",
+    "s": "Science and Hypothesis, Author's Preface, trans. W. J. Greenstreet (1905)",
     "work": "Science and Hypothesis",
-    "passage": "Preface",
-    "sourceNote": "Usual English (Greenstreet translation); not checked against the page.",
+    "url": "https://www.gutenberg.org/ebooks/37157",
+    "passage": "Author's Preface",
+    "translator": "W. J. Greenstreet",
+    "sourceNote": "Greenstreet's 1905 translation, Author's Preface, word for word. French: 'Douter de tout ou tout croire, ce sont deux solutions également commodes, qui l'une et l'autre nous dispensent de réfléchir.'",
     "pin": "2026-12-11"
   },
   {
