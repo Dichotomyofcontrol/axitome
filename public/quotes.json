@@ -1528,10 +1528,11 @@
     "checked": true,
     "status": "verified",
     "attribution": "verified",
-    "s": "Vatican Sayings 35, trans. Cyril Bailey",
+    "s": "Vatican Sayings 35, trans. Erik Anderson",
     "work": "Vatican Sayings",
+    "url": "https://www.epicuros.gr/pages/en_texts_ES.htm",
     "passage": "35",
-    "translator": "Cyril Bailey",
+    "translator": "Erik Anderson",
     "pin": "2026-12-18"
   },
   {
@@ -3379,6 +3380,8 @@
     "attribution": "corrected",
     "attributionNote": "Not Lincoln. Barry Popik: the Lincoln credit starts on Facebook on 17 June 2013. Augusta Kantra's 10 April 2010 essay says she had just read the line; her later authorship claim contradicts that. The closest earlier sentence is Ann Vertel, 24 May 2006, \"Discipline is the difference between what you want now and what you want most,\" which is not this wording. No reliable author for the \"choosing\" sentence.",
     "status": "unverified",
+    "url": "https://barrypopik.com/blog/discipline-is-choosing-what-you-want-most-over",
+    "sourceNote": "Origin unknown. Often credited to Abraham Lincoln, but that credit starts on Facebook in 2013 (Barry Popik). The closest earlier line is Ann Vertel's 2006 \"Discipline is the difference between what you want now and what you want most.\"",
     "pin": "2026-12-14"
   },
   {
@@ -6593,6 +6596,7 @@
     "attribution": "verified",
     "s": "The Art of Worldly Wisdom, maxim 84, trans. Joseph Jacobs",
     "work": "The Art of Worldly Wisdom",
+    "url": "https://archive.org/details/balthasar-gracian-the-art-of-worldly-wisdom",
     "passage": "maxim 84 (\"Make use of your Enemies\")",
     "translator": "Joseph Jacobs",
     "pin": "2026-12-20"
@@ -7047,12 +7051,12 @@
     ],
     "checked": true,
     "status": "paraphrase",
-    "s": "History of Rome 25.38, trans. D. Spillan",
+    "s": "History of Rome 25.38, trans. D. Spillan and Cyrus Edmonds",
     "work": "History of Rome",
     "url": "https://www.gutenberg.org/ebooks/10907",
     "passage": "25.38",
-    "translator": "D. Spillan",
-    "sourceNote": "Spillan: \"the boldest counsels are always the safest\".",
+    "translator": "D. Spillan and Cyrus Edmonds",
+    "sourceNote": "Spillan and Edmonds: \"in difficult and almost desperate circumstances the boldest counsels are always the safest.\"",
     "pin": "2026-12-17"
   },
   {
