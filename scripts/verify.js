@@ -4,6 +4,7 @@ const { loadQuotes, catalog, buildTweetText, buildReplyText, isDryRun, shouldPos
 const { linesOf } = require('../public/breaks');
 const { citationLine, statusWord } = require('../public/cite');
 const { pick, themeForDate, daysBetween, isUnknown, isDisputed } = require('./lib/select');
+const { loadKey, parseLocs, dailySelection } = require('./indexnow');
 const { roman, renderLedgerCard } = require('./lib/card');
 const { quoteCardMarks, shareDates } = require('./lib/ledger-card');
 
@@ -179,6 +180,28 @@ check('sitemap count', locs.length === 2 + items.length + authorSlugs.size, `${l
 
 const robots = fs.readFileSync(path.join(root, 'public', 'robots.txt'), 'utf8');
 check('robots sitemap', robots.includes('Sitemap: https://www.axitome.com/sitemap.xml') && robots.includes('Allow: /'));
+
+const indexnowKey = loadKey();
+check('indexnow key', /^[0-9a-f]{32}$/.test(indexnowKey) && fs.readFileSync(path.join(root, 'public', `${indexnowKey}.txt`), 'utf8') === indexnowKey);
+const parsedLocs = parseLocs(sitemap);
+check('indexnow locs', parsedLocs.length === locs.length && parsedLocs[0] === 'https://www.axitome.com/');
+const dailyWhen = new Date('2026-11-16T20:00:00Z');
+const daily = dailySelection(dailyWhen);
+const priorPosts = posted.posts.filter((post) => post.date !== '2026-11-16');
+const expectedDaily = pick(items, '2026-11-16', priorPosts);
+const blockedDaily = pick(items, '2026-11-16', posted.posts);
+check('indexnow daily', daily.date === '2026-11-16' && daily.slug === expectedDaily.slug && expectedDaily.slug !== blockedDaily.slug && daily.urls[0] === 'https://www.axitome.com/' && daily.urls[1] === `https://www.axitome.com/q/${expectedDaily.slug}`);
+const vercelPath = path.join(root, 'vercel.json');
+let keyRewritten = false;
+if (fs.existsSync(vercelPath)) {
+  const config = JSON.parse(fs.readFileSync(vercelPath, 'utf8'));
+  const rules = [].concat(config.rewrites || [], config.redirects || [], config.routes || []);
+  keyRewritten = rules.some((rule) => {
+    const source = String((rule && (rule.source || rule.src)) || '');
+    return source === '/(.*)' || source === '/:path*' || source === '/:path(.*)' || source === '/*' || source === '/:file.txt';
+  });
+}
+check('indexnow path not rewritten', !keyRewritten);
 
 const sample = items.find((item) => item.s === 'On Tranquility of Mind, 10.4b');
 const sampleHtml = fs.readFileSync(path.join(root, 'public', 'q', sample.slug, 'index.html'), 'utf8');

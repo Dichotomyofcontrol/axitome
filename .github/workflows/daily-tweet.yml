@@ -15,6 +15,10 @@ on:
         description: 'Render the card and reel, and log the text. Do not post.'
         type: boolean
         default: false
+      indexnow_full:
+        description: 'Submit every sitemap URL to IndexNow. Do not post a tweet.'
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # to commit state/last-posted.txt and state/history.json after a real post
@@ -37,6 +41,9 @@ jobs:
 
       - name: Pacific hour guard
         id: guard
+        # A full IndexNow dispatch must not post. Skipping the guard leaves
+        # steps.guard.outputs.run unset, so every tweet step stays skipped.
+        if: github.event_name == 'schedule' || inputs.indexnow_full != true
         run: node scripts/la-hour.js
 
       - name: Install dependencies
@@ -97,3 +104,9 @@ jobs:
             out/quote-reel.mp4
             out/tweet-log.jsonl
           if-no-files-found: warn
+
+      - name: Submit URLs to IndexNow
+        if: always() && (steps.guard.outputs.run == 'true' || (github.event_name == 'workflow_dispatch' && inputs.indexnow_full))
+        timeout-minutes: 2
+        continue-on-error: true
+        run: node scripts/indexnow.js ${{ (github.event_name == 'workflow_dispatch' && inputs.indexnow_full) && 'full' || 'daily' }}
