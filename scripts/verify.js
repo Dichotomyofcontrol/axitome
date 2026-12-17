@@ -1,6 +1,9 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+const { execFileSync } = require('child_process');
 const { loadQuotes, catalog, buildTweetText, buildReplyText, isDryRun, shouldPostToday, losAngelesHour } = require('./lib/quotes');
+const { decideRun, evaluateGuard, syncBranchTip } = require('./la-hour');
 const { linesOf } = require('../public/breaks');
 const { citationLine, statusWord } = require('../public/cite');
 const { pick, themeForDate, daysBetween, isUnknown, isDisputed } = require('./lib/select');
@@ -173,6 +176,174 @@ check('posting window',
   && shouldPostToday({ GITHUB_EVENT_NAME: 'schedule' }, atUtc('2026-11-03T17:30:00Z'))
   && !shouldPostToday({ GITHUB_EVENT_NAME: 'schedule' }, atUtc('2026-11-03T13:30:00Z'))
   && !shouldPostToday({ GITHUB_EVENT_NAME: 'schedule' }, atUtc('2026-11-03T18:00:00Z')));
+
+check('schedule window once',
+  decideRun({ event: 'schedule', hour: 6, date: '2026-12-17', last: '2026-12-16' }).run
+  && decideRun({ event: 'schedule', hour: 9, date: '2026-12-17', last: '2026-12-16' }).run
+  && !decideRun({ event: 'schedule', hour: 5, date: '2026-12-17', last: '2026-12-16' }).run
+  && !decideRun({ event: 'schedule', hour: 10, date: '2026-12-17', last: '2026-12-16' }).run
+  && !decideRun({ event: 'schedule', hour: 6, date: '2026-12-17', last: '2026-12-17' }).run
+  && !decideRun({ event: 'schedule', hour: 9, date: '2026-12-17', last: '2026-12-17' }).run);
+check('dispatch posts a miss once',
+  decideRun({ event: 'workflow_dispatch', hour: 15, date: '2026-12-17', last: '2026-12-16' }).run
+  && decideRun({ event: 'workflow_dispatch', hour: 6, date: '2026-12-17', last: '2026-12-16' }).run
+  && !decideRun({ event: 'workflow_dispatch', hour: 15, date: '2026-12-17', last: '2026-12-17' }).run
+  && !decideRun({ event: 'workflow_dispatch', hour: 6, date: '2026-12-17', last: '2026-12-17' }).run);
+let refused = false;
+try {
+  evaluateGuard({
+    env: { GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'schedule' },
+    now: new Date('2026-12-17T14:31:34Z'),
+    root,
+  });
+} catch (err) {
+  refused = err.message === 'Refusing to post without GITHUB_REF_NAME';
+}
+check('missing branch refuses', refused);
+let unsafe = false;
+try {
+  syncBranchTip({ cwd: root, branch: 'main;rm' });
+} catch (err) {
+  unsafe = /untrusted branch/.test(err.message);
+}
+check('refuses unsafe branch', unsafe);
+
+function gitQuiet(cwd, args) {
+  return execFileSync('git', [
+    '-c', 'user.name=axitome-test',
+    '-c', 'user.email=test@example.com',
+    '-c', 'commit.gpgsign=false',
+    ...args,
+  ], {
+    cwd,
+    encoding: 'utf8',
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+}
+
+function checkQueuedSecondRun() {
+  // Recreates the Dec 17 duplicate: checkout force-updates origin/main to the
+  // SHA from when the run was created, while the real branch tip already
+  // contains today's last-posted.txt.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'axitome-queue-'));
+  const remote = path.join(dir, 'remote.git');
+  const seed = path.join(dir, 'seed');
+  const work = path.join(dir, 'work');
+  try {
+    fs.mkdirSync(remote);
+    gitQuiet(remote, ['init', '--bare', '-b', 'main']);
+    fs.mkdirSync(seed, { recursive: true });
+    gitQuiet(seed, ['init', '-b', 'main']);
+    gitQuiet(seed, ['remote', 'add', 'origin', remote]);
+    const writeLedger = (date, posts) => {
+      fs.mkdirSync(path.join(seed, 'state'), { recursive: true });
+      fs.mkdirSync(path.join(seed, 'public'), { recursive: true });
+      const body = `${JSON.stringify({ posts })}\n`;
+      fs.writeFileSync(path.join(seed, 'state', 'last-posted.txt'), `${date}\n`);
+      fs.writeFileSync(path.join(seed, 'state', 'history.json'), body);
+      fs.writeFileSync(path.join(seed, 'public', 'history.json'), body);
+    };
+    writeLedger('2026-12-16', [{ date: '2026-12-16', idx: 1 }]);
+    gitQuiet(seed, ['add', 'state', 'public']);
+    gitQuiet(seed, ['commit', '-m', 'state: posted 2026-12-16']);
+    gitQuiet(seed, ['push', 'origin', 'main']);
+    const stale = gitQuiet(seed, ['rev-parse', 'HEAD']).trim();
+    writeLedger('2026-12-17', [
+      { date: '2026-12-16', idx: 1 },
+      { date: '2026-12-17', idx: 2 },
+    ]);
+    gitQuiet(seed, ['commit', '-am', 'state: posted 2026-12-17']);
+    gitQuiet(seed, ['push', 'origin', 'main']);
+    const tip = gitQuiet(seed, ['rev-parse', 'HEAD']).trim();
+
+    gitQuiet(dir, ['clone', remote, work]);
+    gitQuiet(work, ['checkout', '--force', '-B', 'main', stale]);
+    gitQuiet(work, ['update-ref', 'refs/remotes/origin/main', stale]);
+    const now = new Date('2026-12-17T14:31:34Z');
+    const pinned = evaluateGuard({
+      env: { GITHUB_EVENT_NAME: 'workflow_dispatch' },
+      now,
+      root: work,
+    });
+    check('pinned checkout would post again',
+      pinned.run === true
+      && pinned.already === false
+      && pinned.last === '2026-12-16'
+      && pinned.hour === 6
+      && pinned.date === '2026-12-17'
+      && gitQuiet(work, ['rev-parse', 'HEAD']).trim() === stale,
+      JSON.stringify({ last: pinned.last, hour: pinned.hour, date: pinned.date, run: pinned.run }));
+
+    const queued = evaluateGuard({
+      env: {
+        GITHUB_ACTIONS: 'true',
+        GITHUB_EVENT_NAME: 'workflow_dispatch',
+        GITHUB_REF_NAME: 'main',
+      },
+      now,
+      root: work,
+    });
+    check('queued second run skips',
+      queued.run === false
+      && queued.already === true
+      && queued.last === '2026-12-17'
+      && queued.previous === stale
+      && queued.tip === tip
+      && queued.hour === 6
+      && queued.date === '2026-12-17',
+      `last=${queued.last} previous=${queued.previous} tip=${queued.tip} stale=${stale} expected=${tip} hour=${queued.hour}`);
+    const ledger = fs.readFileSync(path.join(work, 'state', 'history.json'), 'utf8');
+    const publicLedger = fs.readFileSync(path.join(work, 'public', 'history.json'), 'utf8');
+    check('queued run reads tip ledger',
+      fs.readFileSync(path.join(work, 'state', 'last-posted.txt'), 'utf8').trim() === '2026-12-17'
+      && ledger.includes('2026-12-17')
+      && publicLedger === ledger
+      && gitQuiet(work, ['rev-parse', 'HEAD']).trim() === tip);
+
+    const scheduled = decideRun({
+      event: 'schedule',
+      hour: queued.hour,
+      date: queued.date,
+      last: queued.last,
+    });
+    check('scheduled second run skips', scheduled.run === false && scheduled.already === true);
+
+    // The same pinned checkout, but the branch tip is still yesterday: a
+    // manual dispatch may post the missed card, and a 6am schedule may too.
+    gitQuiet(remote, ['update-ref', 'refs/heads/main', stale]);
+    gitQuiet(work, ['checkout', '--force', '-B', 'main', stale]);
+    gitQuiet(work, ['update-ref', 'refs/remotes/origin/main', stale]);
+    const missed = evaluateGuard({
+      env: {
+        GITHUB_ACTIONS: 'true',
+        GITHUB_EVENT_NAME: 'workflow_dispatch',
+        GITHUB_REF_NAME: 'main',
+      },
+      now,
+      root: work,
+    });
+    check('dispatch posts when the tip is yesterday',
+      missed.run === true && missed.already === false && missed.last === '2026-12-16' && missed.tip === stale,
+      `last=${missed.last} tip=${missed.tip} run=${missed.run}`);
+    check('schedule still uses the window',
+      decideRun({ event: 'schedule', hour: 6, date: '2026-12-17', last: missed.last }).run
+      && !decideRun({ event: 'schedule', hour: 10, date: '2026-12-17', last: missed.last }).run
+      && !decideRun({ event: 'schedule', hour: 5, date: '2026-12-17', last: missed.last }).run);
+
+    let fetchRefused = false;
+    try {
+      syncBranchTip({ cwd: work, branch: 'main', remote: 'no-such-remote' });
+    } catch (err) {
+      fetchRefused = /failed/.test(err.message) && !queued.run;
+    }
+    check('unreadable tip refuses', fetchRefused);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+checkQueuedSecondRun();
 
 const sitemap = fs.readFileSync(path.join(root, 'public', 'sitemap.xml'), 'utf8');
 const locs = sitemap.match(/<loc>/g) || [];

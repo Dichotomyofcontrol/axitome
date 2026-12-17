@@ -12,6 +12,7 @@ const {
 } = require('./lib/quotes');
 const { renderLedgerCard } = require('./lib/card');
 const { pick, isSunday } = require('./lib/select');
+const { syncBranchTip, loadLastPosted } = require('./la-hour');
 
 const root = path.join(__dirname, '..');
 const stateDir = path.join(root, 'state');
@@ -47,9 +48,28 @@ function resolveNow() {
   return new Date();
 }
 
+function refreshBranchTip() {
+  if (!process.env.GITHUB_ACTIONS) return;
+  syncBranchTip({ cwd: root, branch: process.env.GITHUB_REF_NAME });
+}
+
+function alreadyPostedToday() {
+  return loadLastPosted(root) === losAngelesParts().date;
+}
+
 async function main() {
+  // The guard already did this. Do it again so quote selection and the
+  // post itself see a tip that may have moved while this job was queued,
+  // or while dependencies were installing.
+  refreshBranchTip();
   if (!shouldPostToday()) {
     console.log('Outside 6-9 AM America/Los_Angeles. Leaving the post unsent.');
+    return;
+  }
+  // Dry runs still render. A real post stops when this checkout's tip
+  // already has today's Pacific date.
+  if (!isDryRun() && alreadyPostedToday()) {
+    console.log(`Already posted ${losAngelesParts().date}. Leaving the post unsent.`);
     return;
   }
 
@@ -96,6 +116,13 @@ async function main() {
 
   let tweetId = null;
   if (!dryRun) {
+    // Last look at the branch tip before anything is sent. A run created
+    // before the earlier run pushed still has to notice that push here.
+    refreshBranchTip();
+    if (alreadyPostedToday()) {
+      console.log(`Already posted ${losAngelesParts().date}. Leaving the post unsent.`);
+      return;
+    }
     const client = new TwitterApi({
       appKey: process.env.TWITTER_API_KEY,
       appSecret: process.env.TWITTER_API_SECRET,
