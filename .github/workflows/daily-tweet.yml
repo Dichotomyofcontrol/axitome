@@ -5,7 +5,9 @@ on:
     # 6:17, 7:17, 8:17, and 9:17 America/Los_Angeles, in both PST and PDT.
     # :17 stays off the top of the hour, when GitHub is most likely to drop
     # a queued cron. scripts/la-hour.js posts only from 6:00 through 9:59
-    # and only if state/last-posted.txt is not already today's Pacific date.
+    # and only if the default-branch tip's state/last-posted.txt is not
+    # already today's Pacific date. Checkout stays on the SHA from when the
+    # run was created, so the guard fetches that tip before it decides.
     # workflow_dispatch ignores the clock and still refuses a second post.
     - cron: '17 6-9 * * *'
       timezone: America/Los_Angeles
@@ -33,6 +35,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # Full history so the guard can move onto the branch tip. This
+          # fetch is not the checkout: actions/checkout then force-updates
+          # origin/<branch> to github.sha (frozen when the run was created)
+          # and checks that commit out. A queued run must not decide from it.
           fetch-depth: 0
 
       - uses: actions/setup-node@v4
@@ -43,6 +49,10 @@ jobs:
         id: guard
         # A full IndexNow dispatch must not post. Skipping the guard leaves
         # steps.guard.outputs.run unset, so every tweet step stays skipped.
+        # The script fetches origin/$GITHUB_REF_NAME and decides from that
+        # tip's last-posted.txt. A run waiting on the daily-quote concurrency
+        # group then sees a date the earlier run has already pushed. If the
+        # fetch fails, the script exits nonzero and nothing is posted.
         if: github.event_name == 'schedule' || inputs.indexnow_full != true
         run: node scripts/la-hour.js
 
