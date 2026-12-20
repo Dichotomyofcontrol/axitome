@@ -1790,7 +1790,10 @@
     "s": "As quoted in Tolstoy, A Calendar of Wisdom (12 December)",
     "work": "Tolstoy, A Calendar of Wisdom",
     "passage": "12 December",
+    "translator": "Peter Sekirin",
+    "url": "https://theanarchistlibrary.org/library/leo-tolstoy-a-calendar-of-wisdom.html",
     "attributionNote": "Credited to Rousseau in Tolstoy's A Calendar of Wisdom (Peter Sekirin's English, 1997). No matching passage found in Rousseau's own works, so the wording is Tolstoy's (or his translator's) rendering at best.",
+    "sourceNote": "The stored English matches Peter Sekirin's translation of Tolstoy's A Calendar of Wisdom, December 12, word for word, where Tolstoy credits the line to Rousseau. Tolstoy's Russian reads \"Против всего можно устоять, но не против доброты.\" No matching passage was found in Rousseau's own works.",
     "pin": "2026-12-26"
   },
   {
@@ -2851,6 +2854,8 @@
     "attribution": "corrected",
     "attributionNote": "Not this sentence. Jung wrote \"Thinking is difficult, therefore let the herd pronounce judgment!\" (Collected Works 10, para 652). No author for the \"that's why most people judge\" wording.",
     "status": "unverified",
+    "url": "https://en.wikiquote.org/wiki/Carl_Jung",
+    "sourceNote": "Often credited to Carl Jung, but Wikiquote identifies this popular line as a misquotation. Jung wrote \"Thinking is difficult. Therefore, let the herd pronounce judgement.\" in Flying Saucers: A Modern Myth of Things Seen in the Sky (1959), translated by R. F. C. Hull. No author found for the \"That's why most people judge\" wording.",
     "pin": "2026-12-22"
   },
   {
