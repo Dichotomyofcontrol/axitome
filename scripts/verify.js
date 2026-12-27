@@ -55,7 +55,7 @@ const expected = [
   ['Consider why an idea might work, before you consider why it might not', 'Anthony Tjan', 'What the Best Mentors Do'],
   ['Know thyself; nothing in excess.', 'Delphic maxim', 'Temple of Apollo at Delphi (Pausanias 10.24.1)'],
   ['we all stumble, everyone of us', 'Emily Kimbrough', null],
-  ['Let the man not be corrupted by external things', 'Seneca', 'On the Happy Life'],
+  ['Let a man not be corrupted by external things', 'Seneca', 'On the Happy Life 8.3, trans. J. W. Basore (1932)'],
   ['stop the waves, but you can learn to surf', 'Swami Satchidananda', 'poster caption, quoted in Wherever You Go, There You Are (1994)'],
 ];
 for (const [snippet, author, source] of expected) {

@@ -1891,6 +1891,8 @@
     "status": "unverified",
     "attribution": "corrected",
     "attributionNote": "Commonly credited to Zhuangzi, but there is no such passage in the Zhuangzi; a modern saying.",
+    "url": "https://en.wikiquote.org/wiki/Zhuangzi",
+    "sourceNote": "Commonly credited to Zhuangzi. The line is absent from Herbert Giles's translation of the Zhuangzi and from Wikiquote's Zhuangzi page. Quote Investigator has no article on Zhuangzi or this saying. The earliest appearance found is a 19 November 2015 blog post quoting \"To the most trivial actions, attach the devotion and mindfulness of 100 monks. To matters of life and death, attach a sense of humour,\" attributed to Zhuang Zi. No author identified.",
     "pin": "2026-12-30"
   },
   {
@@ -8741,7 +8743,7 @@
     "pin": "2027-01-27"
   },
   {
-    "q": "Let the man not be corrupted by external things. Let him be unconquerable and admire only himself. Let him be courageous in spirit and ready for any fate. Let him be the molder of his own life. Let not his confidence be without knowledge, nor his knowledge without firmness. Let his decisions once made abide. Let not his decrees be altered by any alteration. Let him be poised and well-ordered. Let him show majesty mingled with courtesy in his actions.",
+    "q": "Let a man not be corrupted by external things, let him be unconquerable and admire only himself, courageous in spirit and ready for any fate, let him be the moulder of his own life; let not his confidence be without knowledge, nor his knowledge without firmness; let his decisions once made abide, and let not his decrees be altered by any erasure. It will be understood, even without my adding it, that such a man will be poised and well ordered, and will show majesty mingled with courtesy in all his actions.",
     "a": "Seneca",
     "t": [
       "courage",
@@ -8750,9 +8752,14 @@
       "time"
     ],
     "checked": true,
-    "s": "On the Happy Life",
+    "s": "On the Happy Life 8.3, trans. J. W. Basore (1932)",
     "work": "On the Happy Life",
-    "status": "unverified",
+    "passage": "8.3",
+    "translator": "J. W. Basore",
+    "url": "https://www.thelatinlibrary.com/sen/sen.vita.shtml",
+    "status": "verified",
+    "attribution": "verified",
+    "sourceNote": "Latin (De Vita Beata 8.3): \"Incorruptus vir sit externis et insuperabilis miratorque tantum sui, fidens animo atque in utrumque paratus, artifex vitae; fiducia eius non sine scientia sit, scientia non sine constantia; maneant illi semel placita nec ulla in decretis eius litura sit. Intellegitur, etiam si non adiecero, compositum ordinatumque fore talem virum et in iis quae aget cum comitate magnificum.\" English matches J. W. Basore, Moral Essays vol. 2 (Loeb, 1932). The previous stored wording was a rewritten version of Basore, including \"alteration\" where Basore has \"erasure\" (Latin litura).",
     "pin": "2026-12-31"
   },
   {
