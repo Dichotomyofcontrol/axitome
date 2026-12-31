@@ -6,7 +6,6 @@ const {
   catalog,
   losAngelesParts,
   buildTweetText,
-  buildReplyText,
   isDryRun,
   shouldPostToday,
 } = require('./lib/quotes');
@@ -80,7 +79,6 @@ async function main() {
   const history = readHistory();
   const quote = pick(items, la.date, history);
   const text = buildTweetText(quote);
-  const replyText = buildReplyText();
   const dryRun = isDryRun();
   const dark = isSunday(la.date);
 
@@ -88,7 +86,6 @@ async function main() {
     throw new Error('Tweet text must not include a URL');
   }
   if (text.length > 280) throw new Error(`Tweet is ${text.length} characters`);
-  if (!/axitome\.com/i.test(replyText)) throw new Error('Reply must include axitome.com');
 
   const outDir = path.join(root, 'out');
   fs.mkdirSync(outDir, { recursive: true });
@@ -111,8 +108,6 @@ async function main() {
   console.log(`Dry run: ${dryRun}`);
   console.log('Tweet text:');
   console.log(text);
-  console.log('Reply text:');
-  console.log(replyText);
 
   let tweetId = null;
   if (!dryRun) {
@@ -136,8 +131,8 @@ async function main() {
     });
     tweetId = result && result.data && result.data.id ? result.data.id : null;
     if (!tweetId) throw new Error('Tweet was sent but no id came back');
-    // Record the Pacific date before the reply so a later failure cannot
-    // leave the day unmarked and post a second time.
+    // Record the Pacific date as soon as the quote tweet is out so a later
+    // failure cannot leave the day unmarked and post a second time.
     writeState(la.date, {
       date: la.date,
       idx: quote.idx,
@@ -147,9 +142,6 @@ async function main() {
       tweetId,
     });
     console.log(`Posted ${tweetId}`);
-    const reply = await client.v2.reply(replyText, tweetId);
-    const replyId = reply && reply.data && reply.data.id ? reply.data.id : null;
-    console.log(`Replied ${replyId}`);
   } else {
     console.log('DRY_RUN set. Card rendered. Nothing posted.');
   }
@@ -166,7 +158,6 @@ async function main() {
     dryRun,
     dark,
     text,
-    replyText,
   };
   const logPath = path.join(outDir, 'tweet-log.jsonl');
   fs.appendFileSync(logPath, `${JSON.stringify(entry)}\n`);
@@ -185,12 +176,6 @@ async function main() {
       '',
       '```',
       text,
-      '```',
-      '',
-      'Reply:',
-      '',
-      '```',
-      replyText,
       '```',
       '',
     ].join('\n'));
