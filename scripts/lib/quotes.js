@@ -137,10 +137,6 @@ function buildTweetText(quote) {
   return text.length <= 280 ? text : text.slice(0, 279) + ellipsis;
 }
 
-function buildReplyText() {
-  return 'One line a day: axitome.com';
-}
-
 function isDryRun(env = process.env) {
   const value = String(env.DRY_RUN || '').trim().toLowerCase();
   return value === '1' || value === 'true' || value === 'yes';
@@ -164,7 +160,6 @@ module.exports = {
   losAngelesHour,
   dayIndex,
   buildTweetText,
-  buildReplyText,
   isDryRun,
   shouldPostToday,
 };

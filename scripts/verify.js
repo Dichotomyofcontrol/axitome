@@ -2,7 +2,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { loadQuotes, catalog, buildTweetText, buildReplyText, isDryRun, shouldPostToday, losAngelesHour } = require('./lib/quotes');
+const { loadQuotes, catalog, buildTweetText, isDryRun, shouldPostToday, losAngelesHour } = require('./lib/quotes');
 const { decideRun, evaluateGuard, syncBranchTip } = require('./la-hour');
 const { linesOf } = require('../public/breaks');
 const { citationLine, statusWord } = require('../public/cite');
@@ -93,7 +93,11 @@ for (const item of items) {
   } else if (!text.startsWith('\u201C')) badText += 1;
 }
 check('tweet text', badText === 0, String(badText));
-check('reply link', buildReplyText() === 'One line a day: axitome.com');
+const dailyTweetSrc = fs.readFileSync(path.join(root, 'scripts', 'daily-tweet.js'), 'utf8');
+const quotesSrc = fs.readFileSync(path.join(root, 'scripts', 'lib', 'quotes.js'), 'utf8');
+check('no link reply',
+  !/buildReplyText|One line a day|\.v2\.reply\(/.test(dailyTweetSrc)
+  && !/buildReplyText|One line a day/.test(quotesSrc));
 const angled = items.filter((item) => item.angle);
 check('seeded angles', angled.length === 3 && angled.every((item) => ['Seneca', 'Epictetus', 'Marcus Aurelius'].includes(item.a)));
 check('dry run parser', isDryRun({ DRY_RUN: '1' }) && !isDryRun({ DRY_RUN: '' }));
